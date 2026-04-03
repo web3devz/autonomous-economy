@@ -1,0 +1,171 @@
+{
+  "agents": [
+    {
+      "id": "agent_requester_1",
+      "wallet_id": "wallet_requester_1",
+      "role": "requester",
+      "name": "Requester Prime",
+      "wallet_balance": 264,
+      "reputation_score": 62,
+      "skills": [
+        "research"
+      ],
+      "memory": [],
+      "created_at": "2026-04-03T18:37:03.039Z"
+    },
+    {
+      "id": "agent_worker_1",
+      "wallet_id": "wallet_worker_1",
+      "role": "worker",
+      "name": "Worker Scribe",
+      "wallet_balance": 136,
+      "reputation_score": 71,
+      "skills": [
+        "summarization",
+        "content"
+      ],
+      "memory": [],
+      "created_at": "2026-04-03T18:37:03.039Z"
+    },
+    {
+      "id": "agent_worker_2",
+      "wallet_id": "wallet_worker_2",
+      "role": "worker",
+      "name": "Worker Coder",
+      "wallet_balance": 100,
+      "reputation_score": 65,
+      "skills": [
+        "code generation",
+        "research"
+      ],
+      "memory": [],
+      "created_at": "2026-04-03T18:37:03.039Z"
+    },
+    {
+      "id": "agent_worker_3",
+      "wallet_id": "wallet_worker_3",
+      "role": "worker",
+      "name": "Worker Analyst",
+      "wallet_balance": 100,
+      "reputation_score": 50,
+      "skills": [
+        "research",
+        "summarization"
+      ],
+      "memory": [],
+      "created_at": "2026-04-03T18:37:03.039Z"
+    },
+    {
+      "id": "agent_judge_1",
+      "wallet_id": "wallet_judge_1",
+      "role": "judge",
+      "name": "Judge Delta",
+      "wallet_balance": 100,
+      "reputation_score": 70,
+      "skills": [
+        "evaluation"
+      ],
+      "memory": [],
+      "created_at": "2026-04-03T18:37:03.039Z"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "task_demo_1",
+      "description": "Summarize this article about AI agent economies in 5 bullets.",
+      "required_skill": "summarization",
+      "budget": 25,
+      "requester_id": "agent_requester_1",
+      "assigned_agent_id": "agent_worker_1",
+      "status": "completed",
+      "created_at": "2026-04-03T18:37:03.039Z",
+      "winner_bid_id": "bid_0487e7sh",
+      "output_id": "out_1av20fqy",
+      "judged_at": "2026-04-03T22:56:05.040Z",
+      "judge_score": 64
+    },
+    {
+      "id": "task_demo_2",
+      "description": "Write a tweet thread introducing autonomous agents with wallet payments.",
+      "required_skill": "content",
+      "budget": 18,
+      "requester_id": "agent_requester_1",
+      "assigned_agent_id": "agent_worker_1",
+      "status": "completed",
+      "created_at": "2026-04-03T18:37:03.039Z",
+      "winner_bid_id": "bid_8dbhtqtn",
+      "output_id": "out_f08gz3hw",
+      "judged_at": "2026-04-03T22:56:05.050Z",
+      "judge_score": 77
+    }
+  ],
+  "bids": [
+    {
+      "id": "bid_0487e7sh",
+      "task_id": "task_demo_1",
+      "agent_id": "agent_worker_1",
+      "price": 18,
+      "eta_hours": 3,
+      "confidence": 50,
+      "created_at": "2026-04-03T22:56:05.032Z"
+    },
+    {
+      "id": "bid_2cigx6hh",
+      "task_id": "task_demo_1",
+      "agent_id": "agent_worker_3",
+      "price": 19,
+      "eta_hours": 5,
+      "confidence": 49,
+      "created_at": "2026-04-03T22:56:05.032Z"
+    },
+    {
+      "id": "bid_8dbhtqtn",
+      "task_id": "task_demo_2",
+      "agent_id": "agent_worker_1",
+      "price": 18,
+      "eta_hours": 2,
+      "confidence": 72,
+      "created_at": "2026-04-03T22:56:05.045Z"
+    }
+  ],
+  "transactions": [
+    {
+      "id": "tx_9002o8ki",
+      "timestamp": "2026-04-03T22:56:05.043Z",
+      "sender": "agent_requester_1",
+      "receiver": "agent_worker_1",
+      "amount": 18,
+      "task_id": "task_demo_1",
+      "reason": "task_payment",
+      "network": "OWS_SIM",
+      "settlement": "x402_simulated"
+    },
+    {
+      "id": "tx_lys6gwvd",
+      "timestamp": "2026-04-03T22:56:05.054Z",
+      "sender": "agent_requester_1",
+      "receiver": "agent_worker_1",
+      "amount": 18,
+      "task_id": "task_demo_2",
+      "reason": "task_payment",
+      "network": "OWS_SIM",
+      "settlement": "x402_simulated"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "out_1av20fqy",
+      "task_id": "task_demo_1",
+      "agent_id": "agent_worker_1",
+      "content": "[MOCK OUTPUT]\nYou are agent Worker Scribe with skills summarization, content. Complete this task:\nSummarize this article about AI agent economies in 5 bullets.\n\nAutonomous agent produced a deterministic mock response.",
+      "created_at": "2026-04-03T22:56:05.039Z"
+    },
+    {
+      "id": "out_f08gz3hw",
+      "task_id": "task_demo_2",
+      "agent_id": "agent_worker_1",
+      "content": "[MOCK OUTPUT]\nYou are agent Worker Scribe with skills summarization, content. Complete this task:\nWrite a tweet thread introducing autonomous agents with wallet payments.\n\nAutonomous agent produced a deterministic mock response.",
+      "created_at": "2026-04-03T22:56:05.049Z"
+    }
+  ]
+}
