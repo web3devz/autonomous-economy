@@ -10,15 +10,23 @@ export default function Dashboard() {
   const [tasks, setTasks] = useState([]);
   const [bids, setBids] = useState([]);
   const [transactions, setTransactions] = useState([]);
+  const [ows, setOws] = useState(null);
   const [error, setError] = useState('');
 
   const refresh = async () => {
     try {
-      const [a, t, b, tx] = await Promise.all([api.agents(), api.tasks(), api.bids(), api.transactions()]);
+      const [a, t, b, tx, os] = await Promise.all([
+        api.agents(),
+        api.tasks(),
+        api.bids(),
+        api.transactions(),
+        api.owsStatus().catch(() => ({ enabled: false, ok: false }))
+      ]);
       setAgents(a);
       setTasks(t);
       setBids(b);
       setTransactions(tx);
+      setOws(os);
       setError('');
     } catch (e) {
       setError(e.message);
@@ -55,7 +63,7 @@ export default function Dashboard() {
   return (
     <main className="max-w-7xl mx-auto p-6 space-y-4">
       <h1 className="text-2xl font-bold">Autonomous Multi-Agent Economy System — Dashboard</h1>
-      <p className="text-slate-400">Live control center: tasks, bidding, execution, payments, and reputation.</p>
+      <p className="text-slate-400">Live control center: tasks, bidding, execution, payments, reputation, and OWS status.</p>
       {error && <div className="card border-red-500 text-red-300">{error}</div>}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -64,14 +72,22 @@ export default function Dashboard() {
           <h3 className="font-semibold">Quick Actions</h3>
           <button className="btn" onClick={async () => { await api.runAgents(); await refresh(); }}>Run Full Cycle (All Open Tasks)</button>
           <button className="btn" onClick={refresh}>Refresh</button>
+          <button className="btn" onClick={async () => { await api.owsBootstrap(); await refresh(); }}>Bootstrap OWS Wallets</button>
         </div>
-        <AgentsPanel agents={agents} />
+        <div className="card space-y-2 text-sm">
+          <h3 className="font-semibold">OWS Integration</h3>
+          <div>Enabled: <span className="text-blue-300">{String(ows?.enabled ?? false)}</span></div>
+          <div>Status: <span className="text-emerald-300">{ows?.ok ? 'Connected' : 'Fallback (Simulated Signing)'}</span></div>
+          <div className="text-slate-400">Set <code>USE_OWS=true</code> and install <code>@open-wallet-standard/core</code> globally for real signing.</div>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <TasksPanel tasks={tasks} bidsByTask={bidsByTask} onRunBids={onRunBids} onExecute={onExecute} />
         <TransactionsPanel transactions={transactions} />
       </div>
+
+      <AgentsPanel agents={agents} />
     </main>
   );
 }

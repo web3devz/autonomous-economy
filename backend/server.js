@@ -9,6 +9,7 @@ import { judgeTask } from './tasks/judgeEngine.js';
 import { transferFunds, listTransactions } from './payments/paymentEngine.js';
 import { updateReputation } from './reputation/reputationEngine.js';
 import { withState } from './services/db.js';
+import { checkOwsStatus, ensureOwsWallet, owsEnabled } from './services/ows.js';
 
 dotenv.config();
 
@@ -51,7 +52,20 @@ withState((s) => {
   }
 });
 
-app.get('/health', (_, res) => res.json({ ok: true }));
+app.get('/health', (_, res) => res.json({ ok: true, ows_enabled: owsEnabled() }));
+app.get('/ows/status', async (_, res) => res.json(await checkOwsStatus()));
+app.post('/ows/bootstrap', async (_, res) => {
+  try {
+    const agents = listAgents();
+    const results = [];
+    for (const a of agents) {
+      results.push(await ensureOwsWallet(a.ows_wallet_name || a.wallet_id));
+    }
+    res.json({ ok: true, results });
+  } catch (e) {
+    res.status(400).json({ error: e.message });
+  }
+});
 app.get('/agents', (_, res) => res.json(listAgents()));
 app.get('/tasks', (_, res) => res.json(listTasks()));
 app.get('/bids', (req, res) => res.json(listBids(req.query.taskId)));
@@ -85,7 +99,7 @@ app.post('/tasks/:taskId/execute', async (req, res) => {
     let tx = null;
     if (judge.verdict === 'accepted') {
       const winnerBid = listBids(task.id).find((b) => b.id === task.winner_bid_id);
-      tx = transferFunds({
+      tx = await transferFunds({
         from_agent_id: task.requester_id,
         to_agent_id: task.assigned_agent_id,
         amount: winnerBid?.price || 0,
@@ -123,7 +137,7 @@ app.post('/simulate/run-agents', async (_, res) => {
       let tx = null;
       if (judge.verdict === 'accepted') {
         const winnerBid = listBids(t.id).find((b) => b.id === task.winner_bid_id);
-        tx = transferFunds({
+        tx = await transferFunds({
           from_agent_id: task.requester_id,
           to_agent_id: task.assigned_agent_id,
           amount: winnerBid?.price || 0,

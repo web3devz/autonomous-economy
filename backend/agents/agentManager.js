@@ -10,6 +10,7 @@ export function createAgent(input) {
     const agent = {
       id: uid('agent'),
       wallet_id: uid('wallet'),
+      ows_wallet_name: `agent-${uid('ows')}`,
       role: input.role || 'worker',
       name: input.name || 'Unnamed Agent',
       wallet_balance: input.wallet_balance ?? 100,
@@ -39,6 +40,7 @@ export function seedAgents() {
       {
         id: 'agent_requester_1',
         wallet_id: 'wallet_requester_1',
+        ows_wallet_name: 'agent-requester-1',
         role: 'requester',
         name: 'Requester Prime',
         wallet_balance: 300,
@@ -50,6 +52,7 @@ export function seedAgents() {
       {
         id: 'agent_worker_1',
         wallet_id: 'wallet_worker_1',
+        ows_wallet_name: 'agent-worker-1',
         role: 'worker',
         name: 'Worker Scribe',
         wallet_balance: 100,
@@ -61,6 +64,7 @@ export function seedAgents() {
       {
         id: 'agent_worker_2',
         wallet_id: 'wallet_worker_2',
+        ows_wallet_name: 'agent-worker-2',
         role: 'worker',
         name: 'Worker Coder',
         wallet_balance: 100,
@@ -72,6 +76,7 @@ export function seedAgents() {
       {
         id: 'agent_worker_3',
         wallet_id: 'wallet_worker_3',
+        ows_wallet_name: 'agent-worker-3',
         role: 'worker',
         name: 'Worker Analyst',
         wallet_balance: 100,
@@ -83,6 +88,7 @@ export function seedAgents() {
       {
         id: 'agent_judge_1',
         wallet_id: 'wallet_judge_1',
+        ows_wallet_name: 'agent-judge-1',
         role: 'judge',
         name: 'Judge Delta',
         wallet_balance: 100,

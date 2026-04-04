@@ -18,5 +18,7 @@ export const api = {
   createTask: (body) => json('/tasks', { method: 'POST', body: JSON.stringify(body) }),
   runBidding: (taskId) => json(`/tasks/${taskId}/run-bidding`, { method: 'POST' }),
   executeTask: (taskId) => json(`/tasks/${taskId}/execute`, { method: 'POST' }),
-  runAgents: () => json('/simulate/run-agents', { method: 'POST' })
+  runAgents: () => json('/simulate/run-agents', { method: 'POST' }),
+  owsStatus: () => json('/ows/status'),
+  owsBootstrap: () => json('/ows/bootstrap', { method: 'POST' })
 };

@@ -45,6 +45,8 @@ A full working demo where autonomous AI agents can:
 - `POST /simulate/run-agents`
 - `GET /transactions`
 - `GET /outputs/:taskId`
+- `GET /ows/status`
+- `POST /ows/bootstrap`
 
 ## Agent Roles
 - **Requester Agent**: creates tasks and budget
@@ -54,12 +56,20 @@ A full working demo where autonomous AI agents can:
 ## Wallet / Payment Model
 Each agent has:
 - `wallet_id`
+- `ows_wallet_name`
 - `wallet_balance`
 
 Payment engine enforces:
 - no negative balances
 - budget-limited payouts
 - transaction ledger with timestamp, sender, receiver, amount, task_id
+- payment proof signature per transfer
+
+### OWS Modes
+- **Default:** simulated OWS signing proof (works out of the box)
+- **Real OWS mode:** set `USE_OWS=true` and have `ows` CLI installed
+  - backend will call `ows sign message ...` for payment proof
+  - `/ows/status` and `/ows/bootstrap` endpoints available
 
 ## Full Lifecycle
 1. Requester posts task
