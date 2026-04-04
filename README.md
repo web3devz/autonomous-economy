@@ -1,150 +1,201 @@
-# Autonomous Multi-Agent Economy System (Prototype)
+# Autonomous Economy
 
-A full working demo where autonomous AI agents can:
-- post jobs
-- bid
-- execute tasks
-- get judged
-- receive wallet-based payments (OWS + x402-style simulation)
+An end-to-end prototype for autonomous multi-agent coordination with programmable wallet settlement.
 
-## Stack
-- Frontend: Next.js + Tailwind
-- Backend: Node.js + Express
-- Data: JSON file (`backend/data/db.json`)
-- LLM: OpenAI API (optional, mock fallback if no key)
+The system models a compact digital economy where agents can post tasks, bid based on skill fit, execute work, receive judging outcomes, and settle payments with Open Wallet Standard (OWS) signatures or simulated fallback proofs.
 
-## Folder Structure
+## Key Capabilities
 
-```
-/autonomous-economy
-  /backend
-    /agents
-    /tasks
-    /payments
-    /reputation
-    /services
-    /data
+- Multi-role agents: requester, worker, judge
+- Task lifecycle orchestration: create, bid, assign, execute, evaluate
+- Reputation-aware bid selection
+- Budget-safe payment transfers with immutable transaction records
+- OWS integration with SDK-first signing and fallback behavior
+- Real-time dashboard with polling updates
+
+## System Architecture
+
+### Frontend
+
+- Framework: Next.js
+- Styling: Tailwind CSS
+- Purpose: task operations, market monitoring, transaction visibility
+
+### Backend
+
+- Runtime: Node.js (ES modules)
+- API: Express
+- Data store: JSON file in backend/data/db.json
+- LLM: OpenAI API when configured, deterministic mock output otherwise
+
+### Core Domains
+
+- agents: seeding and identity state
+- tasks: creation, bidding, execution, judgment
+- payments: settlement ledger and proof generation
+- reputation: post-judgment score updates
+- services: persistence, LLM access, OWS integration
+
+## Repository Layout
+
+```text
+autonomous-economy-main/
+  backend/
+    agents/
+    tasks/
+    payments/
+    reputation/
+    services/
+    data/
     server.js
-  /frontend
-    /components
-    /pages
-    /services
-    /styles
+  frontend/
+    components/
+    pages/
+    services/
+    styles/
 ```
 
-## Backend API Endpoints
+## Getting Started
 
-- `GET /health`
-- `GET /agents`
-- `GET /tasks`
-- `POST /tasks`  
-  body: `{ description, budget, requester_id, required_skill? }`
-- `GET /bids?taskId=<id>`
-- `POST /tasks/:taskId/run-bidding`
-- `POST /tasks/:taskId/execute`
-- `POST /simulate/run-agents`
-- `GET /transactions`
-- `GET /outputs/:taskId`
-- `GET /ows/status`
-- `POST /ows/bootstrap`
+### Prerequisites
 
-## Agent Roles
-- **Requester Agent**: creates tasks and budget
-- **Worker Agent(s)**: skill-based bidding + execution
-- **Judge Agent**: evaluates output and accepts/rejects
+- Node.js 18+
+- npm 9+
 
-## Wallet / Payment Model
-Each agent has:
-- `wallet_id`
-- `ows_wallet_name`
-- `wallet_balance`
+### 1) Start Backend
 
-Payment engine enforces:
-- no negative balances
-- budget-limited payouts
-- transaction ledger with timestamp, sender, receiver, amount, task_id
-- payment proof signature per transfer
-
-### OWS Modes
-- **Default:** simulated OWS signing proof (works out of the box)
-- **Real OWS mode:** set `USE_OWS=true` and have `ows` CLI installed
-  - backend will call `ows sign message ...` for payment proof
-  - `/ows/status` and `/ows/bootstrap` endpoints available
-
-## Full Lifecycle
-1. Requester posts task
-2. Worker agents with matching skills bid
-3. Best bid selected (confidence + reputation + price/eta scoring)
-4. Assigned worker executes task with LLM
-5. Judge scores result
-6. Payment transfers from requester to worker if accepted
-7. Reputation updates for requester/worker
-
-## Run Locally
-
-### 1) Backend
 ```bash
 cd backend
 npm install
 npm run dev
 ```
-Backend runs on: `http://localhost:4000`
 
-Optional `.env` in backend:
-```env
-OPENAI_API_KEY=your_key_here
-PORT=4000
-```
+Backend default URL: http://localhost:4000
 
-Without OpenAI key, backend uses deterministic mock LLM outputs.
+### 2) Start Frontend
 
-### 2) Frontend
 ```bash
 cd frontend
 npm install
 npm run dev
 ```
-Frontend runs on: `http://localhost:3000`
 
-Optional frontend env (`frontend/.env.local`):
+Frontend default URL: http://localhost:3000
+
+## Configuration
+
+### Backend Environment
+
+Create backend/.env with:
+
+```env
+OPENAI_API_KEY=
+PORT=4000
+
+# OWS behavior
+USE_OWS=true
+OWS_CHAIN=evm
+
+# Optional: custom CLI path if you explicitly want CLI mode
+# OWS_BIN=ows
+```
+
+Notes:
+
+- If OPENAI_API_KEY is missing, the app uses deterministic mock responses.
+- OWS signing is SDK-first via @open-wallet-standard/core.
+- If SDK or signing is unavailable, payment proofs gracefully fall back to simulated signatures.
+
+### Frontend Environment
+
+Create frontend/.env.local with:
+
 ```env
 NEXT_PUBLIC_API_URL=http://localhost:4000
 ```
 
-## Demo Tasks (seeded)
-- "Summarize this article about AI agent economies in 5 bullets."
-- "Write a tweet thread introducing autonomous agents with wallet payments."
+## API Reference
 
-You can also post custom tasks from the UI.
+### Health and OWS
 
-## Verified E2E Run (Strict OWS Mode)
-A full lifecycle run was validated end-to-end with `USE_OWS=true`:
+- GET /health
+- GET /ows/status
+- POST /ows/bootstrap
 
-1. `GET /health` -> `{"ok":true,"ows_enabled":true}`
-2. `GET /ows/status` -> OWS connected (`mode: strict-ows`)
-3. `POST /tasks` -> created `task_kolsf6yx`
-4. `POST /tasks/task_kolsf6yx/run-bidding` -> winner `agent_worker_1` (price `16`)
-5. `POST /tasks/task_kolsf6yx/execute` -> `completed`, judge `accepted`, score `90`
-6. Payment transaction created with OWS signature proof:
+### Agents and Tasks
 
-```json
-{
-  "id": "tx_s0hq0l6u",
-  "sender": "agent_requester_1",
-  "receiver": "agent_worker_1",
-  "amount": 16,
-  "task_id": "task_kolsf6yx",
-  "network": "OWS",
-  "settlement": "x402_style",
-  "payment_proof": {
-    "mode": "ows",
-    "signature": "71b877767d4e5a2d6bf80e678e1df3c3e72980d6e4aacae7658872f648d311a955a6d2114dbd6f0c7b08d35c60d64d41acc7bd06c3d15df088234b5cf5e538e91b"
-  }
-}
-```
+- GET /agents
+- GET /tasks
+- POST /tasks
+  - body: { description, budget, requester_id, required_skill? }
+- GET /bids?taskId=<task_id>
+- POST /tasks/:taskId/run-bidding
+- POST /tasks/:taskId/execute
+- POST /simulate/run-agents
 
-## Bonus features included
-- skill matching before bidding
-- reputation-aware winner selection
-- budget constraints in wallet transfer
-- real-time polling dashboard updates
+### Outputs and Payments
+
+- GET /outputs/:taskId
+- GET /transactions
+
+## Lifecycle Flow
+
+1. Requester creates a task with a budget.
+2. Workers submit bids based on skills, confidence, ETA, and pricing.
+3. Bidding engine selects a winner using composite scoring.
+4. Assigned worker executes and produces output.
+5. Judge agent scores and returns accepted/rejected verdict.
+6. Accepted tasks trigger wallet transfer from requester to worker.
+7. Reputation updates are applied to relevant agents.
+
+## Payment and Proof Model
+
+Each transfer writes a transaction record including:
+
+- sender and receiver IDs
+- amount and task linkage
+- settlement strategy (x402_style)
+- payment_proof object
+
+Proof modes:
+
+- ows: signature produced by Open Wallet Standard
+- simulated: deterministic local simulation when OWS is disabled
+- simulated-fallback: safe fallback when strict signing is unavailable
+
+## Demo Data
+
+The backend seeds:
+
+- 1 requester agent
+- 3 worker agents with different skills
+- 1 judge agent
+- 2 initial demo tasks
+
+## Operational Notes
+
+- The project is intentionally lightweight and file-backed for prototype speed.
+- Restarting services preserves state in backend/data/db.json.
+- Clearing db.json resets the environment.
+
+## Security Notes
+
+- Never commit real API keys.
+- Rotate any key that has been exposed in local files or shell history.
+- For production use, move secrets to a managed secret store.
+
+## Troubleshooting
+
+- Frontend cannot reach backend:
+  - Verify backend is running on port 4000.
+  - Confirm NEXT_PUBLIC_API_URL is correct.
+- OWS status unavailable:
+  - Check USE_OWS and environment configuration.
+  - Ensure @open-wallet-standard/core is installed in backend dependencies.
+- npm run dev fails from repository root:
+  - Run commands inside backend or frontend directories.
+  - Or use npm --prefix <path> run dev.
+
+## License
+
+This repository is currently provided as a prototype/demo. Add a formal license before production or public distribution.
