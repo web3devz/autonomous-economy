@@ -9,8 +9,14 @@ export function owsEnabled() {
 }
 
 async function runOws(args) {
-  const { stdout } = await execFileAsync(OWS_CMD, args, { timeout: 20000 });
-  return stdout?.trim() || '';
+  try {
+    const { stdout } = await execFileAsync(OWS_CMD, args, { timeout: 30000 });
+    return stdout?.trim() || '';
+  } catch (e) {
+    // fallback: invoke bundled CLI directly from npm package
+    const { stdout } = await execFileAsync('npx', ['-y', '@open-wallet-standard/core', ...args], { timeout: 45000 });
+    return stdout?.trim() || '';
+  }
 }
 
 export async function checkOwsStatus() {
