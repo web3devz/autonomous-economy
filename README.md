@@ -117,6 +117,32 @@ NEXT_PUBLIC_API_URL=http://localhost:4000
 
 You can also post custom tasks from the UI.
 
+## Verified E2E Run (Strict OWS Mode)
+A full lifecycle run was validated end-to-end with `USE_OWS=true`:
+
+1. `GET /health` -> `{"ok":true,"ows_enabled":true}`
+2. `GET /ows/status` -> OWS connected (`mode: strict-ows`)
+3. `POST /tasks` -> created `task_kolsf6yx`
+4. `POST /tasks/task_kolsf6yx/run-bidding` -> winner `agent_worker_1` (price `16`)
+5. `POST /tasks/task_kolsf6yx/execute` -> `completed`, judge `accepted`, score `90`
+6. Payment transaction created with OWS signature proof:
+
+```json
+{
+  "id": "tx_s0hq0l6u",
+  "sender": "agent_requester_1",
+  "receiver": "agent_worker_1",
+  "amount": 16,
+  "task_id": "task_kolsf6yx",
+  "network": "OWS",
+  "settlement": "x402_style",
+  "payment_proof": {
+    "mode": "ows",
+    "signature": "71b877767d4e5a2d6bf80e678e1df3c3e72980d6e4aacae7658872f648d311a955a6d2114dbd6f0c7b08d35c60d64d41acc7bd06c3d15df088234b5cf5e538e91b"
+  }
+}
+```
+
 ## Bonus features included
 - skill matching before bidding
 - reputation-aware winner selection
